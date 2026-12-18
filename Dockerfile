@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi8/nodejs-20:latest
+FROM docker.io/node:22.24.0-alpine3.25
 
 ARG APP_ROOT=/opt/app-root/src
 ENV APP_PORT=8080 \
@@ -6,11 +6,12 @@ ENV APP_PORT=8080 \
 WORKDIR ${APP_ROOT}
 
 # NPM Permission Fix
-RUN mkdir -p $HOME/.npm
-RUN chown -R 1001:0 $HOME/.npm
+RUN mkdir -p /.npm
+RUN chown -R 1001:0 /.npm
 
 # Install Application
-COPY --chown=1001:0 . ${APP_ROOT}
+COPY . ${APP_ROOT}
+RUN chown -R 1001:0 ${APP_ROOT}
 USER 1001
 WORKDIR ${APP_ROOT}/app
 RUN npm ci --omit=dev
